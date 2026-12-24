@@ -33,7 +33,13 @@
 
 ## Install
 
-### From source (recommended)
+### Homebrew (recommended)
+
+```sh
+brew install --cask --no-quarantine onecot/tap/uribridge
+```
+
+### From source
 
 ```sh
 git clone https://github.com/onecot/uribridge.git
