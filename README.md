@@ -97,6 +97,10 @@ uribridge init                                               # create starter co
 - [Examples](examples/) — ready-to-use configs (work/personal, tracking cleaner, Zotero/Obsidian deep-link bridge)
 - [Architecture & Security](docs/architecture.md) — cold-start handling, idle exit, and security guarantees
 
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
 ## License
 
 [MIT](LICENSE)
