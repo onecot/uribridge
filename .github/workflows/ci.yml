@@ -5,15 +5,30 @@ on:
   pull_request:
 
 jobs:
-  macos:
-    runs-on: macos-latest
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Unit tests
-        run: make test
-      - name: Build app
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run unit and integration tests
+        run: cargo test
+
+      - name: Build release binaries
+        run: cargo build --release
+
+      - name: Build macOS app bundle
+        if: runner.os == 'macOS'
         run: make build
-      - name: CLI smoke tests
+
+      - name: CLI smoke tests (macOS)
+        if: runner.os == 'macOS'
         shell: bash
         run: |
           BIN="build/URIBridge.app/Contents/MacOS/URIBridge"
@@ -22,3 +37,18 @@ jobs:
           "$BIN" test 'https://www.zotero.org/open#zotero://open-pdf/library/items/5TUXH53C?page=5' --config examples/deep-link-bridge.json
           "$BIN" test 'https://obsidian.md/open#obsidian://open?vault=Obsidian&file=ML%20Concepts/AdaBoost%23How%20it%20works' --config examples/deep-link-bridge.json
           "$BIN" test 'https://github.com' --config examples/minimal.json
+
+      - name: CLI smoke tests (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $BIN = "target\release\uribridge.exe"
+          & $BIN --version
+          & $BIN help
+          & $BIN status
+          foreach ($config in Get-ChildItem examples\*.json) {
+            & $BIN validate --config $config.FullName
+          }
+          & $BIN test 'https://www.zotero.org/open#zotero://open-pdf/library/items/5TUXH53C?page=5' --config examples\deep-link-bridge.json --json
+          & $BIN test 'https://obsidian.md/open#obsidian://open?vault=Obsidian&file=ML%20Concepts/AdaBoost%23How%20it%20works' --config examples\deep-link-bridge.json
+          & $BIN test 'https://github.com' --config examples\minimal.json

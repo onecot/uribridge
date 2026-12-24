@@ -15,25 +15,28 @@
 </p>
 
 <p align="center">
-  A zero-idle-RAM, native Swift URL router for macOS. Set URIBridge as your default browser to route links to different browsers or native apps using a simple JSON config.
+  A zero-idle-RAM, native Rust URL router for macOS and Windows. Set URIBridge as your default browser to route links to different browsers or native apps using a simple JSON config.
 </p>
 
 ## Why URIBridge?
 
-- **0 MB idle RAM** — launches on click, routes the URL, and exits automatically after ~1.5s.
-- **No dropped first click** — registers `kAEGetURL` before launch completes, so cold-start clicks work reliably without a background daemon.
-- **Tiny & dependency-free** — ~230 KB native Swift/AppKit binary with zero runtime dependencies and no menu bar clutter.
+- **0 MB idle RAM** — launches on click, routes the URL, and exits automatically (no background daemon).
+- **Cross-platform native Rust** — single codebase targeting both macOS (`URIBridge.app` via AppKit/Apple Events) and Windows (`uribridge.exe` + silent `uribridge-handler.exe` via per-user HKCU URL registration).
+- **No dropped first click** — registers `kAEGetURL` before launch completes on macOS, and uses a zero-console subsystem handler on Windows.
 - **Declarative JSON** — route by domain, wildcard, path, regex, or source app; strip tracking params (`utm_*`); rewrite URLs or safely bridge custom deep-link schemes.
 
 | | URIBridge | Finicky | Velja |
 |---|---|---|---|
+| Platforms | **macOS & Windows** | macOS | macOS |
 | Idle footprint | **0 MB** (exits when idle) | Persistent background app | Persistent background app |
-| Runtime | Native Swift / AppKit | JS runtime | Native Swift |
-| Config | JSON (`~/.config/uribridge/config.json`) | JavaScript | GUI |
+| Runtime | Native Rust | JS runtime | Native Swift |
+| Config | JSON (`~/.config/uribridge/config.json` / `%APPDATA%\uribridge\config.json`) | JavaScript | GUI |
 
 ## Install
 
-### From source (recommended)
+Requires [Rust](https://rustup.rs/) (stable toolchain).
+
+### macOS
 
 ```sh
 git clone https://github.com/onecot/uribridge.git
@@ -41,23 +44,27 @@ cd uribridge
 make install
 ```
 
-### From GitHub Releases
+Then open **System Settings → Desktop & Dock → Default web browser** and choose **URIBridge**.
 
-Download `URIBridge.app` from [Releases](https://github.com/onecot/uribridge/releases), move it to `/Applications`, and run:
+### Windows
 
-```sh
-xattr -dr com.apple.quarantine /Applications/URIBridge.app
+```powershell
+git clone https://github.com/onecot/uribridge.git
+cd uribridge
+.\scripts\install.ps1
 ```
 
-Then open **System Settings → Desktop & Dock → Default web browser** and choose **URIBridge**.
+`install.ps1` builds `uribridge.exe` and `uribridge-handler.exe`, installs them to `%LOCALAPPDATA%\URIBridge`, adds that folder to your User `PATH`, initializes `%APPDATA%\uribridge\config.json`, registers URIBridge under `HKCU` (`uribridge register`), and opens **Windows Settings → Default apps** so you can select **URIBridge** for `http` and `https`.
 
 ## Quick Start
 
-Create `~/.config/uribridge/config.json` (or run `uribridge init`):
+Create a config with `uribridge init`:
+- **macOS:** `~/.config/uribridge/config.json`
+- **Windows:** `%APPDATA%\uribridge\config.json` (also reads `%USERPROFILE%\.config\uribridge\config.json` as a fallback)
 
 ```json
 {
-  "defaultBrowser": "Safari",
+  "defaultBrowser": "Edge",
   "stripParams": ["utm_*", "fbclid", "gclid"],
   "rules": [
     {
@@ -76,20 +83,27 @@ Create `~/.config/uribridge/config.json` (or run `uribridge init`):
 
 ## CLI
 
-`make install` symlinks `~/.local/bin/uribridge` to the app binary:
-
 ```sh
 uribridge test 'https://app.company.com/?utm_source=email'   # dry-run routing
-uribridge browser Dia                                        # change fallback browser
+uribridge test 'https://app.company.com/' --json             # JSON output
+uribridge browser Firefox                                    # change fallback browser
 uribridge validate                                           # validate config.json
 uribridge init                                               # create starter config
+```
+
+Windows-specific commands:
+
+```powershell
+uribridge register [--no-open-settings]   # register HKCU HTTP/HTTPS handler
+uribridge unregister                      # remove HKCU registration
+uribridge status                          # show registration & default browser state
 ```
 
 ## Documentation
 
 - [Configuration Reference](docs/configuration.md) — full rule schema, matchers, rewrites, app aliases, and CLI options
 - [Examples](examples/) — ready-to-use configs (work/personal, tracking cleaner, Zotero/Obsidian deep-link bridge)
-- [Architecture & Security](docs/architecture.md) — cold-start handling, idle exit, and security guarantees
+- [Architecture & Security](docs/architecture.md) — cold-start handling, Windows/macOS dispatch, and security guarantees
 
 ## License
 
