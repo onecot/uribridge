@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify version matches tag
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          PLIST_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
+          if [ "$PLIST_VERSION" != "$VERSION" ]; then
+            echo "Version mismatch: tag is $TAG ($VERSION) but Info.plist has $PLIST_VERSION" >&2
+            exit 1
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Run unit tests
+        run: make test
+
+      - name: Build universal macOS app bundle
+        shell: bash
+        run: |
+          mkdir -p dist/URIBridge.app/Contents/MacOS dist/URIBridge.app/Contents/Resources
+          SRCS=(Sources/Config.swift Sources/Router.swift Sources/CLI.swift Sources/main.swift)
+          swiftc -O -target arm64-apple-macos13.0 -framework AppKit -framework Carbon "${SRCS[@]}" -o dist/URIBridge-arm64
+          swiftc -O -target x86_64-apple-macos13.0 -framework AppKit -framework Carbon "${SRCS[@]}" -o dist/URIBridge-x86_64
+          lipo -create dist/URIBridge-arm64 dist/URIBridge-x86_64 -output dist/URIBridge.app/Contents/MacOS/URIBridge
+          lipo -info dist/URIBridge.app/Contents/MacOS/URIBridge
+
+          cp Resources/Info.plist dist/URIBridge.app/Contents/Info.plist
+          cp Resources/AppIcon.icns Resources/Assets.car dist/URIBridge.app/Contents/Resources/
+          codesign --force --deep --sign - dist/URIBridge.app
+
+          dist/URIBridge.app/Contents/MacOS/URIBridge --version
+
+          ZIP="dist/URIBridge-${VERSION}-macos-universal.zip"
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent dist/URIBridge.app "$ZIP"
+          SHA256="$(shasum -a 256 "$ZIP" | awk '{print $1}')"
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+          echo "SHA256=$SHA256" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh release create "$TAG" "$ZIP" \
+            --title "URIBridge $TAG" \
+            --generate-notes \
+            --notes "$(cat <<EOF
+          ## Install
+
+          ### Homebrew
+          \`\`\`sh
+          brew install --cask --no-quarantine onecot/tap/uribridge
+          \`\`\`
+
+          ### Manual download
+          - **\`URIBridge-${VERSION}-macos-universal.zip\`** — Universal macOS binary (Apple Silicon \`arm64\` + Intel \`x86_64\`, macOS 13+)
+          - **SHA-256:** \`${SHA256}\`
+
+          \`\`\`sh
+          unzip URIBridge-${VERSION}-macos-universal.zip -d /Applications
+          xattr -dr com.apple.quarantine /Applications/URIBridge.app
+          \`\`\`
+          EOF
+          )"
