@@ -12,7 +12,7 @@ struct CLI {
     private static func run(command: String, arguments: [String]) -> Int32 {
         do {
             switch command {
-            case "version", "-v", "--version": print("URIBridge 1.0.0"); return 0
+            case "version", "-v", "--version": print("URIBridge 1.0.1"); return 0
             case "help", "-h", "--help": printUsage(); return 0
             case "validate":
                 let config = try loadBridgeConfig(from: optionValue("--config", in: arguments))
@@ -94,7 +94,7 @@ struct CLI {
 
     private static func printUsage() {
         print("""
-        URIBridge 1.0.0 — lightweight macOS URL router
+        URIBridge 1.0.1 — lightweight macOS URL router
 
         Usage:
           uribridge test <url> [--source <app>] [--config <path>] [--json]
