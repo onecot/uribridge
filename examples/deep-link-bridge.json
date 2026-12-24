@@ -1,0 +1,17 @@
+{
+  "defaultBrowser": "Safari",
+  "rules": [
+    {
+      "name": "Zotero",
+      "match": { "host": "www.zotero.org", "pathPrefix": "/open", "fragmentScheme": "zotero" },
+      "rewrite": { "extractFragment": true },
+      "openWith": "Zotero"
+    },
+    {
+      "name": "Obsidian",
+      "match": { "host": "obsidian.md", "pathPrefix": "/open", "fragmentScheme": "obsidian" },
+      "rewrite": { "extractFragment": true },
+      "openWith": "Obsidian"
+    }
+  ]
+}

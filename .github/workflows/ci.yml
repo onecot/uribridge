@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: make test
+      - name: Build app
+        run: make build
+      - name: CLI smoke tests
+        shell: bash
+        run: |
+          BIN="build/URIBridge.app/Contents/MacOS/URIBridge"
+          "$BIN" --version
+          for config in examples/*.json; do "$BIN" validate --config "$config"; done
+          "$BIN" test 'https://www.zotero.org/open#zotero://open-pdf/library/items/5TUXH53C?page=5' --config examples/deep-link-bridge.json
+          "$BIN" test 'https://obsidian.md/open#obsidian://open?vault=Obsidian&file=ML%20Concepts/AdaBoost%23How%20it%20works' --config examples/deep-link-bridge.json
+          "$BIN" test 'https://github.com' --config examples/minimal.json

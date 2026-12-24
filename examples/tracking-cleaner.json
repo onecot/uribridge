@@ -1,0 +1,5 @@
+{
+  "defaultBrowser": "Safari",
+  "stripParams": ["utm_*", "gclid", "fbclid"],
+  "rules": []
+}

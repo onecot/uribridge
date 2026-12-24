@@ -1,0 +1,15 @@
+{
+  "defaultBrowser": "Chrome",
+  "rules": [
+    {
+      "name": "Work domains",
+      "match": { "hosts": ["company.example", "*.company.example"] },
+      "openWith": "Chrome"
+    },
+    {
+      "name": "Personal domains",
+      "match": { "hosts": ["github.com", "*.github.com"] },
+      "openWith": "Safari"
+    }
+  ]
+}
