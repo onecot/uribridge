@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Clean Apple Dark Graphite squircle (matches macOS Dark Mode app icons) -->
+    <linearGradient id="bgDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#32363D"/>
+      <stop offset="100%" stop-color="#1C1E22"/>
+    </linearGradient>
+
+    <!-- Subtle top glass rim for dark mode icon -->
+    <linearGradient id="rimDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+      <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.35"/>
+    </linearGradient>
+
+    <!-- Calmer, lower-saturation macOS blue for comfortable dark-mode contrast -->
+    <linearGradient id="glyphBlueDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60A0E6"/>
+      <stop offset="100%" stop-color="#367AD0"/>
+    </linearGradient>
+
+    <!-- Outer macOS icon drop shadow -->
+    <filter id="tileShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.40"/>
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.24"/>
+    </filter>
+
+    <!-- Tactile 3D floating shadow on dark graphite tile -->
+    <filter id="glyphShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#000000" flood-opacity="0.50"/>
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.30"/>
+    </filter>
+
+    <!-- Subtle shadow for the raised center node -->
+    <filter id="nodeShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- macOS standard squircle canvas (824x824 centered) -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bgDark)" filter="url(#tileShadow)"/>
+  <rect x="102" y="102" width="820" height="820" rx="183" fill="none" stroke="url(#rimDark)" stroke-width="5"/>
+
+  <!-- Unified 3D sculpted Split-Bridge glyph -->
+  <g filter="url(#glyphShadow)">
+    <!-- Incoming stem + upper branch -->
+    <path d="M 244 512 L 420 512 C 504 512 518 362 624 362 L 754 362"
+          fill="none" stroke="url(#glyphBlueDark)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 686 292 L 772 362 L 686 432"
+          fill="none" stroke="url(#glyphBlueDark)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Lower branch -->
+    <path d="M 420 512 C 504 512 518 662 624 662 L 754 662"
+          fill="none" stroke="url(#glyphBlueDark)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 686 592 L 772 662 L 686 732"
+          fill="none" stroke="url(#glyphBlueDark)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Subtle raised pivot node at the split junction -->
+  <g filter="url(#nodeShadow)">
+    <circle cx="426" cy="512" r="46" fill="#2A2D34"/>
+    <circle cx="426" cy="512" r="22" fill="#5A9CE3"/>
+  </g>
+</svg>

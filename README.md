@@ -1,10 +1,22 @@
-# URIBridge
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/icon-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/icon-light.png">
+    <img src="assets/icon-light.png" alt="URIBridge icon" width="96" height="96">
+  </picture>
+</p>
 
-[![CI](https://github.com/onecot/uribridge/actions/workflows/ci.yml/badge.svg)](https://github.com/onecot/uribridge/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/onecot/uribridge)](https://github.com/onecot/uribridge/releases)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+<h1 align="center">URIBridge</h1>
 
-A zero-idle-RAM, native Swift URL router for macOS. Set URIBridge as your default browser to route links to different browsers or native apps using a simple JSON config.
+<p align="center">
+  <a href="https://github.com/onecot/uribridge/actions/workflows/ci.yml"><img src="https://github.com/onecot/uribridge/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/onecot/uribridge/releases"><img src="https://img.shields.io/github/v/release/onecot/uribridge" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
+</p>
+
+<p align="center">
+  A zero-idle-RAM, native Swift URL router for macOS. Set URIBridge as your default browser to route links to different browsers or native apps using a simple JSON config.
+</p>
 
 ## Why URIBridge?
 

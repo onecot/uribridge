@@ -10,9 +10,10 @@ test:
 	rm -f /tmp/uribridge-tests
 
 build: clean
-	mkdir -p $(BUILD_APP)/Contents/MacOS
+	mkdir -p $(BUILD_APP)/Contents/MacOS $(BUILD_APP)/Contents/Resources
 	swiftc -O -framework AppKit -framework Carbon Sources/Config.swift Sources/Router.swift Sources/CLI.swift Sources/main.swift -o $(BUILD_APP)/Contents/MacOS/$(APP_NAME)
 	cp Resources/Info.plist $(BUILD_APP)/Contents/Info.plist
+	cp Resources/AppIcon.icns Resources/Assets.car $(BUILD_APP)/Contents/Resources/
 
 install:
 	./scripts/install.sh
