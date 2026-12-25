@@ -23,7 +23,7 @@ struct CLI {
     private static func run(command: String, arguments: [String]) -> Int32 {
         do {
             switch command {
-            case "version", "-v", "--version": print("URIBridge 1.0.1"); return 0
+            case "version", "-v", "--version": print("URIBridge 1.0.2"); return 0
             case "help", "-h", "--help": printUsage(); return 0
             case "validate":
                 let config = try loadBridgeConfig(from: optionValue("--config", in: arguments))
@@ -114,7 +114,7 @@ struct CLI {
 
     private static func printUsage(showStatus: Bool = false) {
         var output = """
-        URIBridge 1.0.1 — zero-idle-RAM macOS URL router
+        URIBridge 1.0.2 — zero-idle-RAM macOS URL router
 
         Usage:
           uribridge <command> [options]
