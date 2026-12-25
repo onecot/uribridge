@@ -82,13 +82,21 @@ Create `~/.config/uribridge/config.json` (or run `uribridge init`):
 
 ## CLI
 
-`make install` symlinks `~/.local/bin/uribridge` to the app binary:
+Both Homebrew and `make install` add the `uribridge` CLI to your `PATH` (running `uribridge` with no arguments in a terminal prints help and current status):
 
 ```sh
 uribridge test 'https://app.company.com/?utm_source=email'   # dry-run routing
-uribridge browser Dia                                        # change fallback browser
+uribridge browser                                            # print current fallback browser
+uribridge browser Helium                                     # set by built-in alias (Safari, Chrome, Dia, Arc, Helium...)
+uribridge browser com.apple.Safari                           # or by macOS bundle ID
 uribridge validate                                           # validate config.json
 uribridge init                                               # create starter config
+```
+
+To find the bundle ID of any app not in the [built-in alias list](docs/configuration.md#built-in-app-aliases):
+
+```sh
+mdls -name kMDItemCFBundleIdentifier /Applications/SomeBrowser.app
 ```
 
 ## Documentation

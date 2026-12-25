@@ -1,11 +1,22 @@
+import Darwin
 import Foundation
 
 struct CLI {
     static func runIfNeeded(arguments: [String]) -> Int32? {
         let args = Array(arguments.dropFirst())
-        guard let command = args.first, !command.hasPrefix("-psn_") else { return nil }
+        guard let command = args.first else {
+            guard isatty(STDOUT_FILENO) != 0 else { return nil }
+            printUsage(showStatus: true)
+            return 0
+        }
+        if command.hasPrefix("-psn_") || command.hasPrefix("-NS") || command.hasPrefix("-Apple") {
+            return nil
+        }
         let known = ["test", "browser", "validate", "init", "version", "help", "-h", "--help", "-v", "--version"]
-        guard known.contains(command) else { return nil }
+        guard known.contains(command) else {
+            fputs("uribridge: unknown command '\(command)'\nRun 'uribridge --help' for usage.\n", stderr)
+            return 2
+        }
         return run(command: command, arguments: Array(args.dropFirst()))
     }
 
@@ -37,7 +48,16 @@ struct CLI {
                 var config = try loadBridgeConfig(from: optionValue("--config", in: arguments))
                 config.defaultBrowser = selected
                 try writeConfig(config, to: url)
-                print("Default browser set to \(selected)"); return 0
+                let resolved = resolveAppBundleId(selected)
+                if resolved.caseInsensitiveCompare(selected) != .orderedSame {
+                    print("Default browser set to \(selected) (\(resolved))")
+                } else {
+                    print("Default browser set to \(selected)")
+                    if !selected.contains(".") {
+                        fputs("Note: '\(selected)' is not a built-in alias. Pass a macOS bundle ID (find it with: mdls -name kMDItemCFBundleIdentifier /Applications/App.app) or HTTP(S) links will fall back to Safari.\n", stderr)
+                    }
+                }
+                return 0
             case "test":
                 guard let rawURL = arguments.enumerated().first(where: { index, value in
                     !value.hasPrefix("-") && (index == 0 || (arguments[index - 1] != "--source" && arguments[index - 1] != "--config"))
@@ -92,17 +112,47 @@ struct CLI {
         }
     }
 
-    private static func printUsage() {
-        print("""
-        URIBridge 1.0.1 — lightweight macOS URL router
+    private static func printUsage(showStatus: Bool = false) {
+        var output = """
+        URIBridge 1.0.1 — zero-idle-RAM macOS URL router
 
         Usage:
-          uribridge test <url> [--source <app>] [--config <path>] [--json]
-          uribridge browser [<name-or-bundle-id>] [--config <path>]
-          uribridge validate [--config <path>]
-          uribridge init [--force] [--config <path>]
-          uribridge version | help
-        """)
+          uribridge <command> [options]
+
+        Commands:
+          test <url> [--source <app>] [--config <path>] [--json]
+              Dry-run routing for a URL without opening any app
+          browser [<name-or-bundle-id>] [--config <path>]
+              Show or set the fallback browser (alias or macOS bundle ID)
+          validate [--config <path>]
+              Check config.json syntax, regexes, and safety guards
+          init [--force] [--config <path>]
+              Create a starter config at ~/.config/uribridge/config.json
+          version | -v | --version
+              Print the URIBridge version
+          help | -h | --help
+              Show this help message
+
+        Examples:
+          uribridge browser
+          uribridge browser Helium
+          uribridge browser net.imput.helium
+          uribridge test 'https://github.com' --source Slack
+          uribridge validate
+
+        Config:
+          ~/.config/uribridge/config.json (override with --config <path>)
+          Find an app's bundle ID: mdls -name kMDItemCFBundleIdentifier /Applications/App.app
+        """
+        if showStatus {
+            let url = configFileURL()
+            let exists = FileManager.default.fileExists(atPath: url.path)
+            let current = (try? loadBridgeConfig())?.defaultBrowser ?? BridgeConfig.defaultConfig.defaultBrowser
+            let resolved = resolveAppBundleId(current)
+            let browserLabel = resolved.caseInsensitiveCompare(current) == .orderedSame ? current : "\(current) (\(resolved))"
+            output += "\n\nCurrent:\n  Default browser: \(browserLabel)\n  Config file:     \(url.path)\(exists ? "" : " (not created yet — run 'uribridge init')")"
+        }
+        print(output)
     }
 }
 

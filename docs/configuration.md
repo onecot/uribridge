@@ -55,10 +55,16 @@ URIBridge reads its configuration from `~/.config/uribridge/config.json` on ever
 
 Case-insensitive aliases accepted in `defaultBrowser`, `openWith`, and `sourceApp`:
 
-- **Browsers:** `Safari`, `Chrome` / `Google Chrome`, `Dia`, `Arc`, `Firefox`, `Brave`, `Edge` / `Microsoft Edge`, `Orion`, `Zen`, `Vivaldi`, `Opera`
+- **Browsers:** `Safari`, `Chrome` / `Google Chrome`, `Dia`, `Arc`, `Firefox`, `Brave`, `Edge` / `Microsoft Edge`, `Orion`, `Zen`, `Vivaldi`, `Opera`, `Helium`
 - **Apps:** `Zotero`, `Obsidian`, `Slack`, `Mail`, `Linear`, `Notion`, `VS Code` / `Visual Studio Code`, `Zoom`
 
-Any other string is treated as a macOS bundle identifier (e.g. `com.apple.Safari`, `org.zotero.zotero`).
+Any other string is treated as a macOS bundle identifier (e.g. `com.apple.Safari`, `org.zotero.zotero`). If a name is neither a built-in alias nor a valid installed bundle ID, HTTP(S) links fall back to Safari.
+
+To look up the bundle ID of any installed app:
+
+```sh
+mdls -name kMDItemCFBundleIdentifier /Applications/YourBrowser.app
+```
 
 ## CLI Reference
 
@@ -70,6 +76,16 @@ uribridge init [--force] [--config <path>]
 uribridge version | help
 ```
 
+Examples:
+
+```sh
+uribridge browser                      # show current defaultBrowser
+uribridge browser Helium               # switch using a built-in alias
+uribridge browser com.apple.Safari     # switch using a bundle ID
+uribridge test 'https://github.com'    # verify where a URL will open
+```
+
+- Running `uribridge` with no arguments in an interactive terminal prints help along with your current `defaultBrowser` and config file path (non-interactive launches from macOS LaunchServices continue directly into URL handling).
 - `browser` and `init` write atomically via a temporary file + `rename`.
 - `validate` checks JSON syntax, regular expressions, `extractFragment` safety guards, and non-negative timeouts.
 

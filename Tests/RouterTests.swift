@@ -77,6 +77,7 @@ let invalid = BridgeConfig(idleExitSeconds: -1, rules: [
 let validation = validateConfig(invalid).joined(separator: " ")
 expect(validation.contains("negative") && validation.contains("pathRegex") && validation.contains("fragmentScheme") && validation.contains("replace.regex"), "config validation reports bad timeout, regex and unsafe extraction")
 expect(resolveAppBundleId("sLaCk") == "com.tinyspeck.slackmacgap", "alias resolution is case insensitive")
+expect(resolveAppBundleId("Helium") == "net.imput.helium", "Helium browser alias resolves to bundle ID")
 
 if failures > 0 { fputs("\(failures) test(s) failed\n", stderr); exit(1) }
 print("RouterTests: all checks passed")

@@ -129,7 +129,7 @@ func resolveAppBundleId(_ nameOrBundleId: String, selfBundleId: String = "dev.on
         "arc": "company.thebrowser.Browser", "firefox": "org.mozilla.firefox",
         "brave": "com.brave.Browser", "edge": "com.microsoft.edgemac", "microsoft edge": "com.microsoft.edgemac",
         "orion": "com.kagi.kagimacOS", "zen": "app.zen-browser.zen", "vivaldi": "com.vivaldi.Vivaldi",
-        "opera": "com.operasoftware.Opera", "zotero": "org.zotero.zotero", "obsidian": "md.obsidian",
+        "opera": "com.operasoftware.Opera", "helium": "net.imput.helium", "zotero": "org.zotero.zotero", "obsidian": "md.obsidian",
         "slack": "com.tinyspeck.slackmacgap", "mail": "com.apple.mail", "linear": "com.linear",
         "notion": "notion.id", "vs code": "com.microsoft.VSCode", "visual studio code": "com.microsoft.VSCode",
         "zoom": "us.zoom.xos"
